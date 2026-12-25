@@ -1,0 +1,4 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input,All 160 records processed; report valid and invalid counts,"160 processed, 160 valid, 0 invalid",PASS,validation-run.txt; validation-results.csv
+T02,Missing or empty input,Headers-only CSV is rejected,Empty dataset: no data records,PASS,validation-run.txt; test-inputs/empty.csv
+T03,Constraint violation,Record with watts = -1 is rejected,watts is negative,PASS,validation-run.txt; test-inputs/negative-watts.csv

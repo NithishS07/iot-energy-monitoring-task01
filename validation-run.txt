@@ -1,0 +1,21 @@
+VALIDATION RUN EVIDENCE
+Run time: 2026-12-25T15:21:44
+Python: 3.12.3
+
+T01 - Normal input (original dataset)
+Expected: 160 records processed
+Observed: 160 processed, 160 valid, 0 invalid
+Outcome: PASS
+
+T02 - Empty input (headers only)
+Expected: dataset rejected
+Observed: Empty dataset: no data records
+Outcome: PASS
+
+T03 - Constraint violation (watts = -1)
+Expected: record rejected
+Observed: watts is negative
+Outcome: PASS
+
+Original SHA-256: 93543a5e3d173d1dd1093afb54ace4a5453105bc6e065a78d9ed9561a9c3daee
+Original unchanged: YES
