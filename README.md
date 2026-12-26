@@ -1,71 +1,49 @@
-# IoT Energy Monitoring: Map Sensor Flow (Task 01)
+# Task 02: Generate simulated readings
 
-SWYNEX Technologies IoT internship. All data is synthetic.
+All data here is synthetic. No real customers, accounts or systems are used.
 
-![Architecture](architecture.png)
+## Tools and setup
+Python 3.8 or later (tested on 3.12.3), standard library only. Run from this folder:
 
-## Objective
+    python simulator.py     # writes output/simulated-readings.csv
+    python run_tests.py     # runs tests, rewrites the evidence files
 
-- Map the path of an energy sensor reading from sensor to storage and display, and validate the supplied practice data. This is a simulated, fictional practice case.
+Options: --count, --missing-rate, --seed, --output, --check FILE (flag an existing CSV).
 
-## Tools
+## Workflow
+1. Input: input/practice-data.csv (160 rows, 5 fields, no missing values).
+2. The simulator takes sensor IDs and the last timestamp from it.
+3. It generates 160 new hourly readings (seed 42). Each watts, voltage and status value has a 5% chance of being blanked, to simulate dropouts.
+4. It flags missing values and constraint violations.
+5. Output: output/simulated-readings.csv (20 rows have at least one missing value).
 
-- Python (standard library only) and Visual Studio Code. Author setup: Windows 11, Python 3.13.3. The packaged evidence was generated with Python 3.12.3 on Linux; validation-run.txt records the version used for the latest run.
+The preceding task output was not used; the baseline is the supplied practice data.
 
-## Data flow
-
-- 1. Sensor: simulated; no hardware is connected.
-- 2. CSV input: practice-data.csv holds synthetic readings and is only read.
-- 3. Validation: sensor_validation.py copies the original to working-output.csv and checks the copy.
-- 4. Storage: working-output.csv and validation-results.csv.
-- 5. Display: terminal summary, also saved to validation-run.txt.
-
-## Inputs
-
-- 160 records, 5 fields: timestamp (ISO date/time), sensor_id (synthetic text identifier), watts (W), voltage (voltage; the dictionary names no unit symbol), status (fictional).
-- The supplied data has 8 sensor IDs with 20 records each, watts from 20 to 497, voltage from 3 to 12, and statuses open, pending and closed. No blank values or duplicate rows were found.
-- mock-input.json (160 records) holds the same values as the CSV. It was not used as script input.
+## Fields
+| Field | Meaning |
+|---|---|
+| timestamp | ISO 8601, UTC |
+| sensor_id | Synthetic identifier |
+| watts | Power in watts |
+| voltage | Voltage, fictional practice value |
+| status | open, pending or closed |
+| missing_flag | YES if any of the five input fields is blank |
+| missing_fields | Names of the blank fields, separated by ; |
+| constraint_errors | Rule violations |
+| data_source | Marks the data as synthetic |
 
 ## Assumptions
+- Limits: watts 0-500, voltage 3-12, chosen from the practice data's range.
+- One reading per hour, rotating through the sensors.
+- Missing values stay blank and are never filled in.
+- The simulator does not blank timestamp or sensor_id. --check flags them if blank.
 
-- All five values are required. A blank value is reported, never filled.
-- timestamp must be a valid ISO date and time.
-- watts and voltage must be finite, non-negative numbers. No upper limits are invented.
-- sensor_id is kept as text. Any non-empty status is accepted because no permitted list is defined.
-
-## Setup and steps
-
-- 1. Put sensor_validation.py and practice-data.csv in one folder.
-- 2. Open the folder in VS Code and run: python sensor_validation.py
-- 3. Read the terminal summary, then check validation-results.csv and validation-run.txt.
-
-## Changes to the data
-
-- None. working-output.csv is an exact copy of the original. Validation flags are written to validation-results.csv. T02 and T03 use separate synthetic files in test-inputs.
+## Validation
+See evidence/validation-results.csv and evidence/test-log.txt. Test inputs are in tests/fixtures/.
 
 ## Limitations
-
-- The sensor is simulated; there is no live data, database or dashboard.
-- The script processes one CSV per run and overwrites earlier output files.
-- Validation checks format and sign only. It does not check physical plausibility, calibration, duplicates, time order or time gaps.
-- The values are fictional and should not be used for real energy conclusions.
-
-## Files
-
-- practice-data.csv: original input
-- working-output.csv: working copy
-- validation-results.csv: result for every record
-- validation-template.csv: completed test record
-- validation-run.txt: run evidence
-- test-inputs/: synthetic T02 and T03 inputs
-- architecture.png: architecture diagram
-- data-dictionary.csv: supplied field definitions
-- sensor_validation.py: validation script
-
-## Test results
-
-| Test | Expected | Observed | Result |
-|---|---|---|---|
-| T01 Normal input | All 160 records processed; report valid and invalid counts | 160 processed, 160 valid, 0 invalid | PASS |
-| T02 Missing or empty input | Headers-only CSV is rejected | Empty dataset: no data records | PASS |
-| T03 Constraint violation | Record with watts = -1 is rejected | watts is negative | PASS |
+- Values are uniform random, with no daily load pattern or link between watts and voltage.
+- The 3-12 V values are fictional and do not represent mains voltage.
+- A skipped timestamp (whole row absent) is not detected.
+- Duplicate readings are not detected.
+- No live sensor or network connection.
