@@ -1,3 +1,0 @@
-timestamp,sensor_id,watts,voltage,status
-2026-01-08T00:00:00Z,SENSOR-001,-50,9,open
-2026-01-08T01:00:00Z,SENSOR-002,120,40,open
